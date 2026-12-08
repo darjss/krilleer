@@ -17,8 +17,6 @@ const MaximizeIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="16" he
 const CheckIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
 const PowerIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" x2="12" y1="2" y2="12"/></svg>
 
-declare const posthog: any
-
 export default function Converter() {
     const [inputText, setInputText] = useLocalStorage("inputText", "")
     const [copied, setCopied] = createSignal(false)
@@ -115,7 +113,6 @@ export default function Converter() {
             await navigator.clipboard.writeText(inputText())
             setCopied(true)
             setTimeout(() => setCopied(false), 2000)
-            try { posthog?.capture?.('copy_text', { length: inputText().length }) } catch {}
         } catch (err) {
             console.error("Failed to copy text: ", err)
         }
@@ -140,7 +137,6 @@ export default function Converter() {
             } else {
                 setInputText(newValue)
             }
-            try { posthog?.capture?.('paste_text', { length: text.length }) } catch {}
         } catch (err) {
             console.error("Failed to paste text: ", err)
         }
@@ -148,7 +144,6 @@ export default function Converter() {
 
     const handleClear = () => {
         setInputText("")
-        try { posthog?.capture?.('clear_text') } catch {}
     }
 
     const handleZenMode = () => {
@@ -257,8 +252,6 @@ export default function Converter() {
                     debouncedSave(finalText)
                 }
             }
-            
-            try { posthog?.capture?.('input_changed', { length: raw.length }) } catch {}
         } else {
             setInputText(raw)
             
@@ -270,8 +263,6 @@ export default function Converter() {
                     debouncedSave(raw)
                 }
             }
-            
-            try { posthog?.capture?.('input_changed', { length: raw.length }) } catch {}
         }
     }
 

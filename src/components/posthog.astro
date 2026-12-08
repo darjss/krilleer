@@ -6,6 +6,12 @@
     posthog.init('phc_bOW6Z0vqnvpX1ZKSHu0X4ZjzTpRIjyn7KEo0wF7sgQt', {
         api_host: 'https://us.i.posthog.com',
         defaults: '2025-05-24',
-        person_profiles: 'always'
+        person_profiles: 'identified_only',
+        autocapture: false,
+        rageclick: false,
+        capture_dead_clicks: false,
+        enable_heatmaps: false,
+        disable_session_recording: true,
+        disable_surveys: true
     })
 </script>
