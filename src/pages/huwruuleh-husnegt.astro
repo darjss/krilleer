@@ -2,8 +2,8 @@
 import Layout from '@/layouts/Layout.astro'
 import ConversionTable from '@/components/conversion-table'
 
-const title = "Кирилл ↔ Латин хөрвүүлэлтийн хүснэгт | Kirilleer"
-const description = "Монгол латин ↔ кирилл хөрвүүлэлтийн дүрэм, хүснэгтийг нэг дороос."
+const title = "Krilleer — Кирилл ↔ Латин хөрвүүлэлтийн хүснэгт | Conversion Table"
+const description = "Krilleer — Монгол латин ↔ кирилл хөрвүүлэлтийн дүрэм, хүснэгтийг нэг дороос. Krilleer conversion table for Mongolian."
 const ogImage = "/og-image.svg"
 
 const siteUrl = Astro.url.toString()
@@ -31,11 +31,11 @@ const jsonLd = {
 
   <div class="min-h-dvh px-4 sm:px-6 pt-24 sm:pt-32 pb-10">
     <div class="max-w-4xl mx-auto space-y-6">
-      <h1 class="text-3xl sm:text-5xl font-black tracking-tight">Хөрвүүлэлтийн хүснэгт</h1>
-      <p class="text-foreground/80">Доорх хүснэгтэд латин үсгээс кирилл үсэг рүү харгалзах дүрмүүдийг харууллаа.</p>
+      <h1 class="text-3xl sm:text-5xl font-black tracking-tight">Krilleer — Хөрвүүлэлтийн хүснэгт</h1>
+      <p class="text-foreground/80">Krilleer хөрвүүлэлтийн хүснэгт — латин үсгээс кирилл үсэг рүү харгалзах дүрмүүдийг харууллаа. Krilleer conversion rules table.</p>
       <ConversionTable client:visible />
       <div>
-        <a href="/" class="underline font-medium">Хөрвүүлэгч рүү буцах</a>
+        <a href="/" class="underline font-medium">Krilleer хөрвүүлэгч рүү буцах</a>
       </div>
     </div>
   </div>

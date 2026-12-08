@@ -1,14 +1,16 @@
 ---
 import Layout from '@/layouts/Layout.astro'
 
-const title = "Тусламж ба Түгээмэл асуултууд (FAQ) | Kirilleer"
-const description = "Kirilleer хөрвүүлэгчийн тухай түгээмэл асуултууд ба хариултууд."
+const title = "Krilleer FAQ — Түгээмэл асуултууд | Frequently Asked Questions"
+const description = "Krilleer хөрвүүлэгчийн тухай түгээмэл асуултууд ба хариултууд. Krilleer FAQ - common questions about the Mongolian converter."
 const ogImage = "/og-image.svg"
 
 const faqs = [
-  { q: 'Kirilleer яаж ажилладаг вэ?', a: 'Клиент талд дүрмийн дагуу латин бичгийг кирилл болгон хувиргадаг.' },
-  { q: 'Мэдээлэл хадгалдаг уу?', a: 'Таны оруулсан текстийг серверт хадгалдаггүй.' },
-  { q: 'Утсанд ашиглаж болох уу?', a: 'Тийм, бүх төрлийн төхөөрөмж дээр ажиллана.' }
+  { q: 'Krilleer яаж ажилладаг вэ?', a: 'Krilleer нь клиент талд дүрмийн дагуу латин бичгийг кирилл болгон хувиргадаг. Krilleer is the fastest Mongolian converter.' },
+  { q: 'What is Krilleer?', a: 'Krilleer is a free online tool that converts Mongolian text written in Latin letters to Cyrillic script instantly.' },
+  { q: 'Мэдээлэл хадгалдаг уу?', a: 'Krilleer таны оруулсан текстийг серверт хадгалдаггүй. Your data stays private.' },
+  { q: 'Утсанд ашиглаж болох уу?', a: 'Тийм, Krilleer бүх төрлийн төхөөрөмж дээр ажиллана. Krilleer works on all devices.' },
+  { q: 'Is Krilleer free?', a: 'Yes, Krilleer is completely free to use with no sign-up required.' }
 ]
 
 const siteUrl = Astro.url.toString()
@@ -30,7 +32,8 @@ const jsonLd = {
 
   <div class="min-h-dvh px-4 sm:px-6 pt-24 sm:pt-32 pb-10">
     <div class="max-w-3xl mx-auto space-y-6">
-      <h1 class="text-3xl sm:text-5xl font-black tracking-tight">FAQ</h1>
+      <h1 class="text-3xl sm:text-5xl font-black tracking-tight">Krilleer FAQ</h1>
+      <p class="text-foreground/80">Frequently asked questions about Krilleer — the Mongolian Latin to Cyrillic converter.</p>
       <div class="space-y-4">
         {faqs.map((f) => (
           <details class="rounded-md border border-border bg-card p-4">

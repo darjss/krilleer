@@ -2,8 +2,10 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { transliterateLatinToCyrillic, reverseTransliterateCyrillicToLatin, applyTransliteration } from "@/lib/transliterate"
 import { useLocalStorage } from "@/hooks/useLocalStorage"
-import { createSignal, createEffect, Switch, Match } from "solid-js"
+import { useHistory } from "@/hooks/useHistory"
+import { createSignal, createEffect, Switch, Match, onCleanup } from "solid-js"
 import { TextField, TextFieldTextArea as TextArea } from "./ui/text-field"
+import { HistoryPanel } from "./history-panel"
 
 // Simple icons as SVGs to avoid dependencies if lucide-solid is not available, 
 // or we can use the ones from the project if available. 
@@ -22,18 +24,85 @@ export default function Converter() {
     const [copied, setCopied] = createSignal(false)
     const [zenMode, setZenMode] = useLocalStorage("zenMode", false)
     const [converterEnabled, setConverterEnabled] = useLocalStorage("converterEnabled", true)
+    const [isUndoRedo, setIsUndoRedo] = createSignal(false) // Flag to prevent saving during undo/redo
     let textareaRef: HTMLTextAreaElement | undefined
+    let debounceTimer: ReturnType<typeof setTimeout> | undefined
+
+    const {
+        history,
+        addEntry,
+        undo,
+        redo,
+        restoreEntry,
+        clearHistory,
+        deleteEntry,
+    } = useHistory()
+
+    // Debounced save - saves after 2 seconds of inactivity
+    const debouncedSave = (text: string) => {
+        if (debounceTimer) clearTimeout(debounceTimer)
+        debounceTimer = setTimeout(() => {
+            if (!isUndoRedo()) {
+                addEntry(text)
+            }
+        }, 2000)
+    }
+
+    // Cleanup timer on unmount
+    onCleanup(() => {
+        if (debounceTimer) clearTimeout(debounceTimer)
+    })
+
+    // Save on blur
+    createEffect(() => {
+        const handleBlur = () => {
+            const text = inputText()
+            if (text.trim() && !isUndoRedo()) {
+                addEntry(text)
+            }
+        }
+        
+        textareaRef?.addEventListener("blur", handleBlur)
+        return () => textareaRef?.removeEventListener("blur", handleBlur)
+    })
 
     createEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
             if (e.key === "Escape" && zenMode()) {
                 setZenMode(false)
                 e.preventDefault()
-            } else if (e.ctrlKey && e.shiftKey && e.key === "z" && !zenMode()) {
-                setZenMode(true)
+            } else if (e.ctrlKey && e.shiftKey && (e.key === "z" || e.key === "Z") && !e.altKey) {
+                // Ctrl+Shift+Z = Redo (not zen mode anymore)
                 e.preventDefault()
+                const restored = redo()
+                if (restored !== null) {
+                    setIsUndoRedo(true)
+                    setInputText(restored)
+                    if (textareaRef) {
+                        textareaRef.value = restored
+                        textareaRef.selectionStart = textareaRef.selectionEnd = restored.length
+                    }
+                    setTimeout(() => setIsUndoRedo(false), 100)
+                }
+            } else if (e.ctrlKey && !e.shiftKey && (e.key === "z" || e.key === "Z")) {
+                // Ctrl+Z = Undo
+                e.preventDefault()
+                const restored = undo(inputText())
+                if (restored !== null) {
+                    setIsUndoRedo(true)
+                    setInputText(restored)
+                    if (textareaRef) {
+                        textareaRef.value = restored
+                        textareaRef.selectionStart = textareaRef.selectionEnd = restored.length
+                    }
+                    setTimeout(() => setIsUndoRedo(false), 100)
+                }
             } else if (e.ctrlKey && e.shiftKey && (e.key === "x" || e.key === "X")) {
                 setConverterEnabled(!converterEnabled())
+                e.preventDefault()
+            } else if (e.ctrlKey && e.altKey && (e.key === "z" || e.key === "Z")) {
+                // Ctrl+Alt+Z = Zen mode (changed from Ctrl+Shift+Z)
+                setZenMode(true)
                 e.preventDefault()
             }
         }
@@ -90,10 +159,28 @@ export default function Converter() {
         setConverterEnabled(!converterEnabled())
     }
 
+    const handleRestoreHistory = (id: string) => {
+        const restored = restoreEntry(id)
+        if (restored !== null) {
+            setIsUndoRedo(true)
+            setInputText(restored)
+            if (textareaRef) {
+                textareaRef.value = restored
+                textareaRef.selectionStart = textareaRef.selectionEnd = restored.length
+                textareaRef.focus()
+            }
+            setTimeout(() => setIsUndoRedo(false), 100)
+        }
+    }
+
     const handleInput = (e: InputEvent) => {
         const textarea = e.currentTarget as HTMLTextAreaElement
         const cursorPos = textarea.selectionStart
         const raw = textarea.value
+        const inputData = e.data // The character that was typed
+        
+        // Check if space was typed - save to history
+        const isSpace = inputData === ' ' || inputData === '\n'
         
         if (converterEnabled()) {
             // Find the word boundaries around the cursor
@@ -119,6 +206,8 @@ export default function Converter() {
             // If we are just typing a separator, we might not want to re-transliterate the previous word repeatedly
             // But usually it's fine. However, if the cursor is AT a separator, `start` might equal `end` (empty word).
             
+            let finalText = raw
+            
             if (start < end) {
                 const word = raw.slice(start, end)
                 const transliteratedWord = applyTransliteration(word)
@@ -127,7 +216,7 @@ export default function Converter() {
                     const before = raw.slice(0, start)
                     const after = raw.slice(end)
                     
-                    const newText = before + transliteratedWord + after
+                    finalText = before + transliteratedWord + after
                     
                     // Calculate new cursor position
                     // We want to keep the cursor relative to the end of the word, or proportional?
@@ -150,8 +239,8 @@ export default function Converter() {
                     // start=0, end=2. word='сh'. trans='ш'. offsetInWord=2.
                     // newCursorPos = 0 + 1 - 0 = 1. Correct.
                     
-                    setInputText(newText)
-                    textarea.value = newText
+                    setInputText(finalText)
+                    textarea.value = finalText
                     textarea.selectionStart = textarea.selectionEnd = Math.max(start, Math.min(newCursorPos, start + transliteratedWord.length))
                 } else {
                      setInputText(raw)
@@ -160,9 +249,28 @@ export default function Converter() {
                 setInputText(raw)
             }
             
+            // Save to history on space/newline, or trigger debounced save
+            if (!isUndoRedo()) {
+                if (isSpace && finalText.trim()) {
+                    addEntry(finalText)
+                } else {
+                    debouncedSave(finalText)
+                }
+            }
+            
             try { posthog?.capture?.('input_changed', { length: raw.length }) } catch {}
         } else {
             setInputText(raw)
+            
+            // Save to history on space/newline, or trigger debounced save
+            if (!isUndoRedo()) {
+                if (isSpace && raw.trim()) {
+                    addEntry(raw)
+                } else {
+                    debouncedSave(raw)
+                }
+            }
+            
             try { posthog?.capture?.('input_changed', { length: raw.length }) } catch {}
         }
     }
@@ -245,12 +353,20 @@ export default function Converter() {
                             </Button>
 
                             <div class="w-px h-4 bg-border mx-1 self-center hidden sm:block"></div>
+                            
+                            {/*<HistoryPanel
+                                history={history}
+                                onRestore={handleRestoreHistory}
+                                onDelete={deleteEntry}
+                                onClear={clearHistory}
+                            />
+                            */}
                             <Button 
                                 variant="ghost" 
                                 size="sm" 
                                 onClick={handleZenMode} 
                                 class="h-8 px-2 text-xs gap-1.5 hover:bg-primary/10 hover:text-primary transition-colors"
-                                title="Томруулах (Ctrl+Shift+Z)"
+                                title="Томруулах (Ctrl+Alt+Z)"
                             >
                                 <MaximizeIcon />
                                 <span class="sr-only sm:not-sr-only">Томруулах</span>

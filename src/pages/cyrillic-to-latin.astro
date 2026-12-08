@@ -1,8 +1,8 @@
 ---
 import Layout from '@/layouts/Layout.astro'
 
-const title = "Кирилл → Латин хөрвүүлэгч (Монгол) | Kirilleer"
-const description = "Монгол кирилл үсгээс латин бичиг рүү хөрвүүлэх заавар ба арга."
+const title = "Krilleer — Кирилл → Латин хөрвүүлэгч (Монгол) | Cyrillic to Latin"
+const description = "Krilleer — Монгол кирилл үсгээс латин бичиг рүү хөрвүүлэх заавар ба арга. Krilleer Cyrillic to Latin converter guide."
 const ogImage = "/og-image.svg"
 
 const siteUrl = Astro.url.toString()
@@ -12,7 +12,8 @@ const jsonLd = {
   name: title,
   url: siteUrl,
   inLanguage: "mn",
-  description
+  description,
+  keywords: "krilleer, krilleer cyrillic to latin, krilleer converter, mongolian cyrillic converter"
 }
 ---
 
@@ -23,8 +24,8 @@ const jsonLd = {
 
   <div class="min-h-dvh px-4 sm:px-6 pt-24 sm:pt-32 pb-10">
     <div class="max-w-3xl mx-auto space-y-6">
-      <h1 class="text-3xl sm:text-5xl font-black tracking-tight">Кирилл → Латин хөрвүүлэх</h1>
-      <p class="text-foreground/80">Kirilleer нь голчлон латинаас кирилл рүү хөрвүүлдэг. Кириллээс латин руу буцаах шаардлагатай бол энд нийтлэг аргуудыг тайлбарлав.</p>
+      <h1 class="text-3xl sm:text-5xl font-black tracking-tight">Krilleer — Кирилл → Латин хөрвүүлэх</h1>
+      <p class="text-foreground/80">Krilleer нь голчлон латинаас кирилл рүү хөрвүүлдэг. Krilleer-ээс кириллээс латин руу буцаах шаардлагатай бол энд нийтлэг аргуудыг тайлбарлав.</p>
       <ul class="list-disc pl-6 space-y-2">
         <li>Нийтлэг дүрэм ба жишээ</li>
         <li>Орфографийн онцлог, хоёр авиа бүхий галиг</li>
